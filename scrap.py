@@ -47,7 +47,10 @@ for company in companyList:
     reviewers = reviewSoup.find_all('article', {'class' : 'profile-review'})
 
     for reviewer in reviewers:
+        # Loop through all the reviews of a company
         reviewArea = reviewer.find('div', {'class' : 'profile-review__text'})
+
+        # 1. Introduce your business and what you do there.
         if (reviewArea.find('h5' , string = 'BACKGROUND') != None):
             reviewArea.find_all(text = True)
             file.write(reviewArea.text.encode('utf-8'))

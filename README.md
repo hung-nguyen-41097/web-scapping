@@ -20,17 +20,25 @@ git branch -M main
 git push -uf origin main
 ```
 
-## Integrate with your tools
-
-- [ ] [Set up project integrations](https://gitlab.fabatechnology.com/hungnt1/web-scrapping/-/settings/integrations)
-
 ## Installation and run
 - Install python 3 
 
 ### Install libraries
-- Install beautiful soup: pip install beautifulsoup4
-- Install webdriver: pip install selenium
-- Install request: pip install requests
+- Install beautiful soup: 
+```
+pip install beautifulsoup4
+```
+- Install webdriver: 
+```
+pip install selenium
+```
+- Install request: 
+```
+pip install requests
+```
 ### Run 
-- python3 scrap.py
-
+```
+python3 scrap.py
+```
+- Waiting for the code to loop through and open all the items (websites).
+- The result is in clutch-developers.txt 
