@@ -4,34 +4,48 @@ from selenium import webdriver
 from selenium.webdriver.common.keys import Keys
 import time
 
-#May not need print into console 
-#Cannot find the way to get data from tuple as it was in byte form
+# May not need print into console
+# Cannot find the way to get data from tuple as it was in byte form
 
-#url of the page we want to scrape
+# URL of the page we want to scrape
 url = 'https://clutch.co/vn/web-developers'
-  
-# initiating the webdriver. Parameter includes the path of the webdriver.
-driver = webdriver.Chrome() 
-driver.get(url) 
-  
-# this is just to ensure that the page is loaded
-time.sleep(5) 
-  
+
+# Initiating the webdriver. Parameter includes the path of the webdriver.
+driver = webdriver.Chrome()
+driver.get(url)
+
+# This is just to ensure that the page is loaded
+time.sleep(5)
+
 html = driver.page_source
-  
-# this renders the JS code and stores all
+
+# This renders the JS code and stores all
 # of the information in static HTML code.
-  
+
 # Now, we could simply apply bs4 to html variable
 soup = BeautifulSoup(html, "html.parser")
-companyList= soup.find_all('div', {'class' : 'rating-reviews sg-rating'})
+companyList = soup.find_all('div', {'class': 'rating-reviews sg-rating'})
+
 # job_profiles = all_divs.find_all('a')
-file = open("clutch-developers.txt", 'wb') 
+file = open("clutch-web-developers.txt", 'wb')
 array = []
 line = '\n'
 
-describeWhatCompanyDoes = "what your company does"
-describePosition = "company and position"
+def getAnswerList(title, questionList, answerTagFormat='p'):
+    for question in questionList:
+        questionElement = reviewer.find(
+            lambda tag: tag.name == "p" and question in tag.text)
+        if questionElement is not None:
+            file.write((title + line).encode('utf-8'))
+            answer = questionElement.find_next_sibling(answerTagFormat)
+            match answerTagFormat:
+                case 'ul':
+                    for item in answer.find_all("li"):
+                        file.write(("- " + item.text + line).encode('utf-8'))
+                case _:
+                    file.write((answer.text + line).encode('utf-8'))
+            return
+
 
 for company in companyList:
     reviewHref = company.find('a').get('href')
@@ -40,25 +54,50 @@ for company in companyList:
     reviewDriver = webdriver.Chrome()
     reviewDriver.get(reviewLink)
 
-    time.sleep(1) 
+    time.sleep(1)
 
     reviewHtml = reviewDriver.page_source
     reviewSoup = BeautifulSoup(reviewHtml, "html.parser")
-    reviewers = reviewSoup.find_all('article', {'class' : 'profile-review'})
+    reviewers = reviewSoup.find_all('article', {'class': 'profile-review'})
 
     for reviewer in reviewers:
-        # Loop through all the reviews of a company
-        reviewArea = reviewer.find('div', {'class' : 'profile-review__text'})
-
         # 1. Introduce your business and what you do there.
-        if (reviewArea.find('h5' , string = 'BACKGROUND') != None):
-            reviewArea.find_all(text = True)
-            file.write(reviewArea.text.encode('utf-8'))
+        question1List = [
+            # "Please describe your company and your position there",
+            "Introduce your business and what you do there",
+            # "Please describe your company and position"
+        ]
+
+        title1 = "1. Introduce your business and what you do there."
+        getAnswerList(title1, question1List)
+
+        question2ListPart1 = [
+            "How did you find",
+            "How did you come"
+        ]
+        title2Part1 = "2.1 How did you select this vendor?"
+        getAnswerList(title2Part1, question2ListPart1)
+
+        question2ListPart2 = [
+            "Why did you select"
+        ]
+        title2Part2 = "2.2 What were the deciding factors?"
+        getAnswerList(title2Part2, question2ListPart2, 'ul')
+
+        # 4. What did you find most impressive or unique about this company?
+        question4List = [
+            "What did you find most impressive or unique about this company"
+        ]
+        title4 = "4. What did you find most impressive or unique about this company?"
+        getAnswerList(title4, question4List)
+
+        # 5. Are there any areas for improvement or something they could have done differently?
+        question5List = [
+            "Are there any areas for improvement or something"
+        ]
+        title5 = "5. Are there any areas for improvement or something they could have done differently?"
+        getAnswerList(title5, question5List)
 
     reviewDriver.close()
 
 driver.close()
-
-
-
-
