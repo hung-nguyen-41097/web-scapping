@@ -3,9 +3,6 @@ from bs4 import BeautifulSoup
 from selenium import webdriver
 import time
 import openpyxl
-# May not need print into console
-# Cannot find the way to get data from tuple as it was in byte form
-
 
 # Create a new workbook and select the active worksheet
 workbook = openpyxl.Workbook()
@@ -114,14 +111,33 @@ for company in companyList:
             getAnswerList(question5List)
         ]
         data_array.extend([answer])
-        print(data_array)
     reviewDriver.quit()
+
 
 
 # Write dynamic array to cells
 for row_idx, row_data in enumerate(data_array, start=1):
     for col_idx, cell_value in enumerate(row_data, start=1):
-        worksheet.cell(row=row_idx, column=col_idx, value=cell_value) 
-    # Save the workbook to a file
+        cell = worksheet.cell(row=row_idx, column=col_idx, value=cell_value) 
+        
+        # Set font size to 12px
+        font = openpyxl.styles.Font(size=12)
+        cell.font = font
+
+        # Align text to the top
+        alignment = openpyxl.styles.Alignment(vertical='top', wrap_text=True)
+        cell.alignment = alignment
+
+columnWidth = 80
+worksheet.column_dimensions["A"].width = columnWidth/4  # Adjust the width of column A
+worksheet.column_dimensions["B"].width = columnWidth
+worksheet.column_dimensions["C"].width = columnWidth 
+worksheet.column_dimensions["D"].width = columnWidth
+worksheet.column_dimensions["E"].width = columnWidth 
+worksheet.column_dimensions["F"].width = columnWidth
+worksheet.column_dimensions["G"].width = columnWidth
+
+# Save the workbook to a file
 workbook.save("clutch-web-developers.xlsx")
+
 driver.quit()

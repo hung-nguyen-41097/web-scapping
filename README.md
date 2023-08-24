@@ -28,7 +28,7 @@ git push -uf origin main
 ```
 pip install beautifulsoup4
 ```
-- Install webdriver: 
+- Install selenium to get dynamic website content: 
 ```
 pip install selenium
 ```
@@ -36,9 +36,22 @@ pip install selenium
 ```
 pip install requests
 ```
+- Install openpyxl to print the result to excel file: 
+```
+pip install requests
+```
+
 ### Run 
+Print to the txt file
 ```
 python3 scrap.py
 ```
 - Waiting for the code to loop through and open all the items (websites).
-- The result is in clutch-developers.txt 
+- The result is in clutch-web-developers.txt 
+
+Print to the excel file
+```
+python3 scrap-excel.py
+```
+- Waiting for the code to loop through and open all the items (websites).
+- The result is in clutch-web-developers.xlsx 
