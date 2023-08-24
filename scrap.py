@@ -1,9 +1,7 @@
 import requests
 from bs4 import BeautifulSoup
 from selenium import webdriver
-from selenium.webdriver.common.keys import Keys
 import time
-
 # May not need print into console
 # Cannot find the way to get data from tuple as it was in byte form
 

@@ -1,0 +1,127 @@
+import requests
+from bs4 import BeautifulSoup
+from selenium import webdriver
+import time
+import openpyxl
+# May not need print into console
+# Cannot find the way to get data from tuple as it was in byte form
+
+
+# Create a new workbook and select the active worksheet
+workbook = openpyxl.Workbook()
+worksheet = workbook.active
+
+# URL of the page we want to scrape
+url = 'https://clutch.co/vn/web-developers'
+
+# Initiating the webdriver. Parameter includes the path of the webdriver.
+driver = webdriver.Chrome()
+driver.get(url)
+
+# This is just to ensure that the page is loaded
+time.sleep(5)
+
+html = driver.page_source
+
+# This renders the JS code and stores all
+# of the information in static HTML code.
+
+# Now, we could simply apply bs4 to html variable
+soup = BeautifulSoup(html, "html.parser")
+companyList = soup.find_all('div', {'class': 'rating-reviews sg-rating'})
+
+array = []
+line = '\n'
+
+def getAnswerList(questionList):
+    answerString = ""
+    for question in questionList:
+        questionElement = reviewer.find(
+            lambda tag: tag.name == "p" and question in tag.text)
+        if questionElement is not None:
+            answer = questionElement.find_next_sibling()
+            match answer.name:
+                case 'ul':
+                    for item in answer.find_all("li"):
+                        answerString += "- " + item.text + line
+                case _:
+                    answerString = answer.text
+            print(answerString)  
+            return answerString
+    return answerString
+
+title1Part1 = "1.1 Please describe your company and your position there."
+title1Part2 = "1.2 Introduce your business and what you do there."
+title2Part1 = "2.1 How did you select this vendor?"
+title2Part2 = "2.2 What were the deciding factors?"
+title4 = "4. What did you find most impressive or unique about this company?"
+title5 = "5. Are there any areas for improvement or something they could have done differently?"
+
+data_array = [
+    ["Company name", title1Part1, title1Part2, title2Part1, title2Part2, title4, title5],
+] 
+
+for company in companyList:
+    reviewHref = company.find('a').get('href')
+    reviewLink = 'https://clutch.co' + reviewHref
+
+    reviewDriver = webdriver.Chrome()
+    reviewDriver.get(reviewLink)
+
+    time.sleep(1)
+
+    reviewHtml = reviewDriver.page_source
+    reviewSoup = BeautifulSoup(reviewHtml, "html.parser")
+    reviewers = reviewSoup.find_all('article', {'class': 'profile-review'})
+      
+    for reviewer in reviewers:
+        # 1. Introduce your business and what you do there.
+        question1ListPart1 = [
+            "Please describe your company and your position there",
+            "Please describe your company and position"
+        ]
+
+        question1ListPart2 = [
+            "Introduce your business and what you do there",
+        ]
+
+        question2ListPart1 = [
+            "How did you find",
+            "How did you come"
+        ]
+
+        question2ListPart2 = [
+            "Why did you select"
+        ]
+
+        # 4. What did you find most impressive or unique about this company?
+        question4List = [
+            "What did you find most impressive or unique about this company"
+        ]
+
+        # 5. Are there any areas for improvement or something they could have done differently?
+        question5List = [
+            "Are there any areas for improvement or something"
+        ]
+
+        answer = [
+            "",
+            getAnswerList(question1ListPart1),
+            getAnswerList(question1ListPart2),
+            getAnswerList(question2ListPart1),
+            getAnswerList(question2ListPart2),
+            getAnswerList(question4List),
+            getAnswerList(question5List)
+        ]
+        data_array.extend([answer])
+        print(data_array)
+    reviewDriver.quit()
+
+
+# Write dynamic array to cells
+for row_idx, row_data in enumerate(data_array, start=1):
+    for col_idx, cell_value in enumerate(row_data, start=1):
+        worksheet.cell(row=row_idx, column=col_idx, value=cell_value) 
+    # Save the workbook to a file
+workbook.save("clutch-web-developers.xlsx")
+driver.quit()
