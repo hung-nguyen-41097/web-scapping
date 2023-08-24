@@ -31,19 +31,20 @@ file = open("clutch-web-developers.txt", 'wb')
 array = []
 line = '\n'
 
-def getAnswerList(title, questionList, answerTagFormat='p'):
+def getAnswerList(title, questionList):
     for question in questionList:
         questionElement = reviewer.find(
             lambda tag: tag.name == "p" and question in tag.text)
         if questionElement is not None:
             file.write((title + line).encode('utf-8'))
-            answer = questionElement.find_next_sibling(answerTagFormat)
-            match answerTagFormat:
+            answer = questionElement.find_next_sibling()
+            match answer.name:
                 case 'ul':
                     for item in answer.find_all("li"):
                         file.write(("- " + item.text + line).encode('utf-8'))
                 case _:
                     file.write((answer.text + line).encode('utf-8'))
+            file.write(line.encode('utf-8'))
             return
 
 
@@ -62,14 +63,20 @@ for company in companyList:
 
     for reviewer in reviewers:
         # 1. Introduce your business and what you do there.
-        question1List = [
-            # "Please describe your company and your position there",
-            "Introduce your business and what you do there",
-            # "Please describe your company and position"
+        question1ListPart1 = [
+            "Please describe your company and your position there",
+            "Please describe your company and position"
         ]
 
-        title1 = "1. Introduce your business and what you do there."
-        getAnswerList(title1, question1List)
+        title1Part1 = "1.1 Please describe your company and your position there."
+        getAnswerList(title1Part1, question1ListPart1)
+
+
+        question1ListPart2 = [
+            "Introduce your business and what you do there",
+        ]
+        title1Part2 = "1.2 Introduce your business and what you do there."
+        getAnswerList(title1Part2, question1ListPart2)
 
         question2ListPart1 = [
             "How did you find",
@@ -82,7 +89,7 @@ for company in companyList:
             "Why did you select"
         ]
         title2Part2 = "2.2 What were the deciding factors?"
-        getAnswerList(title2Part2, question2ListPart2, 'ul')
+        getAnswerList(title2Part2, question2ListPart2)
 
         # 4. What did you find most impressive or unique about this company?
         question4List = [
