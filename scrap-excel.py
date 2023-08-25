@@ -84,7 +84,8 @@ for company in companyList:
 
         question2ListPart1 = [
             "How did you find",
-            "How did you come"
+            "How did you come",
+            "How did you select",
         ]
 
         question2ListPart2 = [
@@ -93,12 +94,13 @@ for company in companyList:
 
         # 4. What did you find most impressive or unique about this company?
         question4List = [
-            "What did you find most impressive or unique about this company"
+            "What did you find most impressive"
         ]
 
         # 5. Are there any areas for improvement or something they could have done differently?
         question5List = [
-            "Are there any areas for improvement or something"
+            "Are there any areas for improvement",
+            "Are there any areas they could improve"
         ]
 
         answer = [
