@@ -38,6 +38,7 @@ def getAnswerList(questionList):
             lambda tag: tag.name == "p" and question in tag.text)
         if questionElement is not None:
             answer = questionElement.find_next_sibling()
+            # There is a case in developers which it is not a next siblings, but we just ignore it because it is the only case
             if answer is not None:
                 match answer.name:
                     case 'ul':
@@ -77,7 +78,10 @@ for company in companyList:
         
         pagination = reviewSoup.find('ul', {'class': 'sg-pagination'})
         isNextPageExist = pagination.find('button', {'data-type': 'next'})
-
+        
+        # the review of a company can come in multiple page, check if the > (next) button exist 
+        # if exist, we can go to next page (increase the count by 1)
+        # if not, the set it -1 and terminate the loop
         if isNextPageExist is not None: 
             currentPage += 1
         else:
