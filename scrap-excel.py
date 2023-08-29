@@ -10,6 +10,7 @@ worksheet = workbook.active
 
 # URL of the page we want to scrape
 url = 'https://clutch.co/vn/web-developers'
+url2 = 'https://clutch.co/vn/developers'
 
 # Initiating the webdriver. Parameter includes the path of the webdriver.
 driver = webdriver.Chrome()
@@ -37,14 +38,14 @@ def getAnswerList(questionList):
             lambda tag: tag.name == "p" and question in tag.text)
         if questionElement is not None:
             answer = questionElement.find_next_sibling()
-            match answer.name:
-                case 'ul':
-                    for item in answer.find_all("li"):
-                        answerString += "- " + item.text + line
-                case _:
-                    answerString = answer.text
-            print(answerString)  
-            return answerString
+            if answer is not None:
+                match answer.name:
+                    case 'ul':
+                        for item in answer.find_all("li"):
+                            answerString += "- " + item.text + line
+                    case _:
+                        answerString = answer.text 
+                return answerString
     return answerString
 
 title1Part1 = "1.1 Please describe your company and your position there."
@@ -60,60 +61,72 @@ data_array = [
 
 for company in companyList:
     reviewHref = company.find('a').get('href')
-    reviewLink = 'https://clutch.co' + reviewHref
+    currentPage = 0
 
-    reviewDriver = webdriver.Chrome()
-    reviewDriver.get(reviewLink)
+    while currentPage >= 0: 
+        reviewHref = reviewHref.replace('#reviews', '')
+        reviewLink = 'https://clutch.co' + reviewHref + '?page=' + str(currentPage)
 
-    time.sleep(1)
+        reviewDriver = webdriver.Chrome()
+        reviewDriver.get(reviewLink)
 
-    reviewHtml = reviewDriver.page_source
-    reviewSoup = BeautifulSoup(reviewHtml, "html.parser")
-    reviewers = reviewSoup.find_all('article', {'class': 'profile-review'})
-      
-    for reviewer in reviewers:
-        # 1. Introduce your business and what you do there.
-        question1ListPart1 = [
-            "Please describe your company and your position there",
-            "Please describe your company and position"
-        ]
+        time.sleep(1)
 
-        question1ListPart2 = [
-            "Introduce your business and what you do there",
-        ]
+        reviewHtml = reviewDriver.page_source
+        reviewSoup = BeautifulSoup(reviewHtml, "html.parser")
+        
+        pagination = reviewSoup.find('ul', {'class': 'sg-pagination'})
+        isNextPageExist = pagination.find('button', {'data-type': 'next'})
 
-        question2ListPart1 = [
-            "How did you find",
-            "How did you come",
-            "How did you select",
-        ]
+        if isNextPageExist is not None: 
+            currentPage += 1
+        else:
+            currentPage = -1
+    
+        reviewers = reviewSoup.find_all('article', {'class': 'profile-review'})
+        for reviewer in reviewers:
+            # 1. Introduce your business and what you do there.
+            question1ListPart1 = [
+                "Please describe your company and your position there",
+                "Please describe your company and position"
+            ]
 
-        question2ListPart2 = [
-            "Why did you select"
-        ]
+            question1ListPart2 = [
+                "Introduce your business and what you do there",
+            ]
 
-        # 4. What did you find most impressive or unique about this company?
-        question4List = [
-            "What did you find most impressive"
-        ]
+            question2ListPart1 = [
+                "How did you find",
+                "How did you come",
+                "How did you select",
+            ]
 
-        # 5. Are there any areas for improvement or something they could have done differently?
-        question5List = [
-            "Are there any areas for improvement",
-            "Are there any areas they could improve"
-        ]
+            question2ListPart2 = [
+                "Why did you select"
+            ]
 
-        answer = [
-            "",
-            getAnswerList(question1ListPart1),
-            getAnswerList(question1ListPart2),
-            getAnswerList(question2ListPart1),
-            getAnswerList(question2ListPart2),
-            getAnswerList(question4List),
-            getAnswerList(question5List)
-        ]
-        data_array.extend([answer])
-    reviewDriver.quit()
+            # 4. What did you find most impressive or unique about this company?
+            question4List = [
+                "What did you find most impressive"
+            ]
+
+            # 5. Are there any areas for improvement or something they could have done differently?
+            question5List = [
+                "Are there any areas for improvement",
+                "Are there any areas they could improve"
+            ]
+
+            answer = [
+                "",
+                getAnswerList(question1ListPart1),
+                getAnswerList(question1ListPart2),
+                getAnswerList(question2ListPart1),
+                getAnswerList(question2ListPart2),
+                getAnswerList(question4List),
+                getAnswerList(question5List)
+            ]
+            data_array.extend([answer])
+        reviewDriver.quit()
 
 
 
@@ -141,5 +154,5 @@ worksheet.column_dimensions["G"].width = columnWidth
 
 # Save the workbook to a file
 workbook.save("clutch-web-developers.xlsx")
-
+# workbook.save("clutch-developers.xlsx")
 driver.quit()
