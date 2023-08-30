@@ -49,15 +49,25 @@ def getAnswerList(questionList):
                 return answerString
     return answerString
 
+def getClientLocations():
+    location = ""
+    locationElement = reviewer.find('li', attrs={'data-tooltip-content': '<i>Location</i>'})
+    if locationElement is not None:
+        locationTitle = locationElement.find('span', { 'class': 'sg-text__title' })
+        location = locationTitle.text
+        return location
+    return location 
+
 title1Part1 = "1.1 Please describe your company and your position there."
 title1Part2 = "1.2 Introduce your business and what you do there."
 title2Part1 = "2.1 How did you select this vendor?"
 title2Part2 = "2.2 What were the deciding factors?"
+title3 = "3. Location"
 title4 = "4. What did you find most impressive or unique about this company?"
 title5 = "5. Are there any areas for improvement or something they could have done differently?"
 
 data_array = [
-    ["Company name", title1Part1, title1Part2, title2Part1, title2Part2, title4, title5],
+    ["Company name", title1Part1, title1Part2, title2Part1, title2Part2, title3, title4, title5],
 ] 
 
 for company in companyList:
@@ -88,6 +98,7 @@ for company in companyList:
             currentPage = -1
     
         reviewers = reviewSoup.find_all('article', {'class': 'profile-review'})
+        companyTitle = reviewSoup.find('h1', { 'class': 'profile-header__title'}).text
         for reviewer in reviewers:
             # 1. Introduce your business and what you do there.
             question1ListPart1 = [
@@ -109,6 +120,10 @@ for company in companyList:
                 "Why did you select"
             ]
 
+            question3List = [
+                "Location"
+            ]
+
             # 4. What did you find most impressive or unique about this company?
             question4List = [
                 "What did you find most impressive"
@@ -121,11 +136,12 @@ for company in companyList:
             ]
 
             answer = [
-                "",
+                companyTitle,
                 getAnswerList(question1ListPart1),
                 getAnswerList(question1ListPart2),
                 getAnswerList(question2ListPart1),
                 getAnswerList(question2ListPart2),
+                getClientLocations(),
                 getAnswerList(question4List),
                 getAnswerList(question5List)
             ]
@@ -155,6 +171,7 @@ worksheet.column_dimensions["D"].width = columnWidth
 worksheet.column_dimensions["E"].width = columnWidth 
 worksheet.column_dimensions["F"].width = columnWidth
 worksheet.column_dimensions["G"].width = columnWidth
+worksheet.column_dimensions["H"].width = columnWidth
 
 # Save the workbook to a file
 workbook.save("clutch-web-developers.xlsx")

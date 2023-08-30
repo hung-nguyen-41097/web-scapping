@@ -43,24 +43,24 @@ def getAnswerList(questionList):
                             answerString += "- " + item.text + line
                     case _:
                         answerString = answer.text
-                print(answerString)
                 return answerString
             return answerString
     return answerString
 
-# def getClientLocations():
-#     location = ""
-#     locationElement = soup.find('li', {'data-tooltip-content': '<i>Location</i>'})
-#     if locationElement is not None:
-#         location = locationElement.get_text()
-#         return location
-#     return location
+def getClientLocations():
+    location = ""
+    locationElement = reviewer.find('li', attrs={'data-tooltip-content': '<i>Location</i>'})
+    if locationElement is not None:
+        locationTitle = locationElement.find('span', { 'class': 'sg-text__title' })
+        location = locationTitle.text
+        return location
+    return location 
 
 title1Part1 = "1.1 Please describe your company and your position there."
 title1Part2 = "1.2 Introduce your business and what you do there."
 title2Part1 = "2.1 How did you select this vendor?"
 title2Part2 = "2.2 What were the deciding factors?"
-title3 = "3. Where is your clients?"
+title3 = "3. Location"
 title4 = "4. What did you find most impressive or unique about this company?"
 title5 = "5. Are there any areas for improvement or something they could have done differently?"
 
@@ -80,6 +80,7 @@ for software in softwareDeveloperList:
     reviewHtml = reviewDriver.page_source
     reviewSoup = BeautifulSoup(reviewHtml, "html.parser")
     reviewers = reviewSoup.find_all('article', {'class': 'profile-review'})
+    companyTitle = reviewSoup.find('h1', { 'class': 'profile-header__title'}).text
       
     for reviewer in reviewers:
         # 1. Introduce your business and what you do there.
@@ -103,7 +104,7 @@ for software in softwareDeveloperList:
         ]
 
         question3List = [
-            "Where is your clients"
+            "Location"
         ]
 
         # 4. What did you find most impressive or unique about this company?
@@ -118,12 +119,12 @@ for software in softwareDeveloperList:
         ]
 
         answer = [
-            "",
+            companyTitle,
             getAnswerList(question1ListPart1),
             getAnswerList(question1ListPart2),
             getAnswerList(question2ListPart1),
             getAnswerList(question2ListPart2),
-            getAnswerList(question3List),
+            getClientLocations(),
             getAnswerList(question4List),
             getAnswerList(question5List)
         ]
