@@ -9,12 +9,12 @@ workbook = openpyxl.Workbook()
 worksheet = workbook.active
 
 # URL of the page we want to scrape
-url = 'https://clutch.co/vn/web-developers'
+# url = 'https://clutch.co/vn/web-developers'
 url2 = 'https://clutch.co/vn/developers'
 
 # Initiating the webdriver. Parameter includes the path of the webdriver.
 driver = webdriver.Chrome()
-driver.get(url)
+driver.get(url2)
 
 # This is just to ensure that the page is loaded
 time.sleep(5)
@@ -98,7 +98,8 @@ for company in companyList:
             currentPage = -1
     
         reviewers = reviewSoup.find_all('article', {'class': 'profile-review'})
-        companyTitle = reviewSoup.find('h1', { 'class': 'profile-header__title'}).text
+        companyTitle = reviewSoup.find('h1', { 'class': 'profile-header__title'}).text.strip()
+
         for reviewer in reviewers:
             # 1. Introduce your business and what you do there.
             question1ListPart1 = [
@@ -174,6 +175,6 @@ worksheet.column_dimensions["G"].width = columnWidth
 worksheet.column_dimensions["H"].width = columnWidth
 
 # Save the workbook to a file
-workbook.save("clutch-web-developers.xlsx")
-# workbook.save("clutch-developers.xlsx")
+# workbook.save("clutch-web-developers.xlsx")
+workbook.save("clutch-developers.xlsx")
 driver.quit()
