@@ -54,4 +54,5 @@ Print to the excel file
 python3 scrap-excel.py
 ```
 - Waiting for the code to loop through and open all the items (websites).
-- The result is in clutch-web-developers.xlsx 
+- The result is in clutch-web-developers.xlsx. This is for getting the data in https://clutch.co/vn/web-developers
+- For getting the data in https://clutch.co/vn/developers, you need to change the url to url2, and change the file name to clutch-developer.xlsx 
