@@ -1,0 +1,25 @@
+{
+    "description": [
+        "Please describe your company and your position there",
+        "Please describe your company and position",
+        "Introduce your business and what you do there"
+    ],
+    "selection": [
+        "How did you find",
+        "How did you come",
+        "How did you select"
+    ],
+    "selectionReason": [
+        "Why did you select"
+    ],
+    "location": [
+        "Location"
+    ],
+    "impressiveUnique": [
+        "What did you find most impressive"
+    ],
+    "improvementAreas": [
+        "Are there any areas for improvement",
+        "Are there any areas they could improve"
+    ]
+}
