@@ -6,12 +6,12 @@
     },
     {
         "column": "B",
-        "question": "1.1 Please describe your company and your position there.",
-        "width": 80
+        "question": "Location",
+        "width": 40
     },
     {
         "column": "C",
-        "question": "1.2 Introduce your business and what you do there.",
+        "question": "1 Please describe your company and your position there.",
         "width": 80
     },
     {
@@ -22,21 +22,16 @@
     {
         "column": "E",
         "question": "2.2 What were the deciding factors.",
-        "width": 80
+        "width": 40
     },
     {
         "column": "F",
-        "question": "3. Location.",
+        "question": "3. What did you find most impressive or unique about this company.",
         "width": 80
     },
     {
         "column": "G",
-        "question": "4. What did you find most impressive or unique about this company.",
-        "width": 80
-    },
-    {
-        "column": "H",
-        "question": "5. Are there any areas for improvement or something they could have done differently.",
+        "question": "4. Are there any areas for improvement or something they could have done differently.",
         "width": 80
     }
 ]

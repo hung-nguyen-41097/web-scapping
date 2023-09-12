@@ -3,7 +3,6 @@ from selenium import webdriver
 import openpyxl
 import json
 from selenium.webdriver.chrome.options import Options
-from time import sleep
 
 debug_mode = True
 
@@ -18,7 +17,7 @@ def get_column_configurations():
     return read_json_file('meta-data/column-configurations.json')
 
 def get_url_and_worksheet_list(): 
-    return read_json_file('meta-data/url-and-worksheet-list.json')
+    return read_json_file('meta-data/sheets.json')
 
 def initialize_webdriver(url):
     chrome_options = Options()
@@ -78,6 +77,7 @@ def scrap_reviewers(driver, question_list):
         currentPage = 0
         while currentPage >= 0:
             review_link = 'https://clutch.co' + review_href + '?page=' + str(currentPage)
+            print("Review url: " + review_link)
             review_driver = initialize_webdriver(review_link)
 
             reviewer_html = review_driver.page_source
@@ -107,7 +107,7 @@ def scrap_reviewers(driver, question_list):
             
             review_driver.quit()
 
-        print("Company: " + str(debug_param) + '/' + str(company_length))
+        print("Progress: " + str(debug_param) + '/' + str(company_length))
         debug_param += 1; 
         if(debug_mode):
             return result_list
@@ -196,10 +196,15 @@ def scrap_url(worksheet, url):
     question_list = get_question_list()
     excel_configurations = get_column_configurations()
     company_data = scrap_reviewers(driver, question_list)
+    question_headers = [item["question"] for item in excel_configurations]
 
-    write_data_to_excel(worksheet, company_data)
+    final_result = [question_headers] 
+    final_result.extend(company_data)
+
+    write_data_to_excel(worksheet, final_result)
     format_excel(worksheet, excel_configurations)
 
+    
     driver.quit()
 
 def main():
@@ -210,11 +215,13 @@ def main():
     default_sheet = workbook.active
     workbook.remove(default_sheet)
 
-    url_and_worksheet_list = get_url_and_worksheet_list()
-    # Initialize the WebDriver
-    for url_and_worksheet in url_and_worksheet_list:
-        worksheet = workbook.create_sheet(url_and_worksheet["worksheet"])
-        scrap_url(worksheet, url_and_worksheet["url"])
+    sheets = get_url_and_worksheet_list()
+
+    for sheet in sheets:
+        print("Getting from: " + sheet["url"])
+        worksheet = workbook.create_sheet(sheet["title"])
+        scrap_url(worksheet, sheet["url"])
+        print('\n')
 
     # Save and clean up
     workbook.save("result/clutch.xlsx")

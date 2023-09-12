@@ -32,27 +32,18 @@ pip install beautifulsoup4
 ```
 pip install selenium
 ```
-- Install request: 
-```
-pip install requests
-```
 - Install openpyxl to print the result to excel file: 
 ```
-pip install requests
+pip install openpyxl
 ```
 
 ### Run 
-Print to the txt file
-```
-python3 scrap.py
-```
-- Waiting for the code to loop through and open all the items (websites).
-- The result is in clutch-web-developers.txt 
-
 Print to the excel file
 ```
-python3 scrap-excel.py
+python3 main.py
 ```
 - Waiting for the code to loop through and open all the items (websites).
-- The result is in clutch-web-developers.xlsx. This is for getting the data in https://clutch.co/vn/web-developers
-- For getting the data in https://clutch.co/vn/developers, you need to change the url to url2, and change the file name to clutch-developer.xlsx 
+- The result is in result/clutch.xlsx.
+- The first sheet is for getting the data in https://clutch.co/vn/web-developers
+- The second sheet is for getting the data in https://clutch.co/vn/developers
+- The debug mode is used when developing to get limited amount of data
