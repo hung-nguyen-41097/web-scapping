@@ -74,9 +74,9 @@ def scrap_reviewers(driver, question_list):
         review_href = company_container.find('a').get('href')
         review_href = review_href.replace('#reviews', '')
 
-        currentPage = 0
-        while currentPage >= 0:
-            review_link = 'https://clutch.co' + review_href + '?page=' + str(currentPage)
+        current_page = 0
+        while current_page >= 0:
+            review_link = 'https://clutch.co' + review_href + '?page=' + str(current_page)
             print("Review url: " + review_link)
             review_driver = initialize_webdriver(review_link)
 
@@ -84,15 +84,15 @@ def scrap_reviewers(driver, question_list):
             reviewer_soup = BeautifulSoup(reviewer_html, "html.parser")
 
             pagination = reviewer_soup.find('ul', {'class': 'sg-pagination'})
-            isNextPageExist = pagination.find('button', {'data-type': 'next'})
+            is_next_page_exist = pagination.find('button', {'data-type': 'next'})
             
             # the review of a company can come in multiple page, check if the > (next) button exist 
             # if exist, we can go to next page (increase the count by 1)
             # if not, the set it -1 and terminate the loop
-            if isNextPageExist is not None: 
-                currentPage += 1
+            if is_next_page_exist is not None: 
+                current_page += 1
             else:
-                currentPage = -1
+                current_page = -1
 
             # Extract company-specific information (e.g., name, location)
             company_info = extract_company_info(reviewer_soup)
