@@ -4,7 +4,7 @@ import openpyxl
 import json
 from selenium.webdriver.chrome.options import Options
 
-debug_mode = True
+debug_mode = False
 
 def read_json_file(filename):
     with open(filename, 'r') as file:
