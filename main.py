@@ -3,6 +3,8 @@ from selenium import webdriver
 import openpyxl
 import json
 from selenium.webdriver.chrome.options import Options
+from datetime import date
+import time
 
 debug_mode = False
 
@@ -173,16 +175,20 @@ def extract_answer_from_element(answer_element):
     return answerString
 
 def write_data_to_excel(worksheet, data):
+    today = date.today()
+
+    worksheet.cell(row = 1, column = 1, value = 'Date')
+    worksheet.cell(row = 1, column = 2, value = today)
     # Implement logic to write data to the Excel worksheet
-    for row_idx, row_data in enumerate(data, start=1):  # Start from the second row
-        for col_idx, cell_value in enumerate(row_data, start=1):
-            worksheet.cell(row=row_idx, column=col_idx, value=cell_value)
+    for row_idx, row_data in enumerate(data, start = 1):  # Start from the second row
+        for col_idx, cell_value in enumerate(row_data, start = 1):
+            worksheet.cell(row = row_idx + 1, column = col_idx, value = cell_value)
 
     # Set font size and alignment
-    for row in worksheet.iter_rows(min_row=1, max_row=worksheet.max_row):
+    for row in worksheet.iter_rows(min_row = 1, max_row=worksheet.max_row):
         for cell in row:
             cell.font = openpyxl.styles.Font(size=12)
-            cell.alignment = openpyxl.styles.Alignment(vertical='top', wrap_text=True)
+            cell.alignment = openpyxl.styles.Alignment(vertical = 'top', wrap_text = True)
 
 def format_excel(worksheet, excel_configurations):
     for excel_configuration in excel_configurations: 
@@ -209,6 +215,7 @@ def scrap_url(worksheet, url):
 
 def main():
     # Initialize the workbook and worksheet
+    start_time = time.time()
     workbook = openpyxl.Workbook()
 
     # Remove the default (active) sheet
@@ -225,6 +232,8 @@ def main():
 
     # Save and clean up
     workbook.save("result/clutch.xlsx")
+    duration = time.time() - start_time
+    print('Duration:', time.strftime("%H:%M:%S",time.gmtime(duration)))
 
 if __name__ == "__main__":
     main()
