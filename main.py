@@ -3,17 +3,14 @@ from selenium import webdriver
 import openpyxl
 import json
 from selenium.webdriver.chrome.options import Options
-from datetime import date
+from datetime import datetime
 import time
 
-debug_mode = False
+debug_mode = True
 
 def read_json_file(filename):
     with open(filename, 'r') as file:
         return json.load(file)
-
-def get_question_list():
-    return read_json_file('meta-data/question-list.json')
 
 def get_column_configurations():
     return read_json_file('meta-data/column-configurations.json')
@@ -31,34 +28,6 @@ def initialize_webdriver(url):
     driver = webdriver.Chrome(options=chrome_options)
     driver.get(url)
     return driver
-
-def get_answer_list(question_list, reviewer):
-    new_line = '\n'
-    answer_string = ""
-    for question in question_list:
-        question_element = reviewer.find(
-            lambda tag: tag.name == "p" and question in tag.text)
-        if question_element is not None:
-            answer = question_element.find_next_sibling()
-            # There is a case in developers which it is not a next siblings, but we just ignore it because it is the only case
-            if answer is not None:
-                match answer.name:
-                    case 'ul':
-                        for item in answer.find_all("li"):
-                            answer_string += "- " + item.text + new_line
-                    case _:
-                        answer_string = answer.text 
-                return answer_string
-    return answer_string
-
-def get_client_locations(reviewer):
-    location = ""
-    location_element = reviewer.find('li', attrs={'data-tooltip-content': '<i>Location</i>'})
-    if location_element is not None:
-        location_title = location_element.find('span', { 'class': 'sg-text__title' })
-        location = location_title.text
-        return location
-    return location 
 
 def scrap_reviewers(driver, question_list):
     html = driver.page_source
@@ -136,12 +105,11 @@ def scrap_reviewers_for_company(soup, question_list):
 
     # Extract the reviewers' data for the current company
     reviewers = soup.find_all('article', {'class': 'profile-review'})
-    
     for reviewer in reviewers:
         answers = []
         
         # Extract answers to questions based on the question list
-        for question_key, question_category in question_list.items():
+        for question_category in question_list:
             answer = get_answer_for_question(reviewer, question_category)
             if answer:
                 answers.append(answer)
@@ -175,7 +143,7 @@ def extract_answer_from_element(answer_element):
     return answerString
 
 def write_data_to_excel(worksheet, data):
-    today = date.today()
+    today = datetime.now().strftime("%d/%m/%Y %H:%M:%S")
 
     worksheet.cell(row = 1, column = 1, value = 'Date')
     worksheet.cell(row = 1, column = 2, value = today)
@@ -199,8 +167,8 @@ def scrap_url(worksheet, url):
     driver = initialize_webdriver(url)
 
     # scrap data
-    question_list = get_question_list()
     excel_configurations = get_column_configurations()
+    question_list = get_question_list_from_configuration(excel_configurations)
     company_data = scrap_reviewers(driver, question_list)
     question_headers = [item["question"] for item in excel_configurations]
 
@@ -208,10 +176,15 @@ def scrap_url(worksheet, url):
     final_result.extend(company_data)
 
     write_data_to_excel(worksheet, final_result)
-    format_excel(worksheet, excel_configurations)
-
-    
+    format_excel(worksheet, excel_configurations)    
     driver.quit()
+
+def get_question_list_from_configuration(configurations): 
+    question_list = []
+    for column in configurations:
+        if "keyword" in column:
+            question_list.append(column["keyword"])
+    return question_list
 
 def main():
     # Initialize the workbook and worksheet
@@ -233,7 +206,7 @@ def main():
     # Save and clean up
     workbook.save("result/clutch.xlsx")
     duration = time.time() - start_time
-    print('Duration:', time.strftime("%H:%M:%S",time.gmtime(duration)))
+    print('Run time:', time.strftime("%H:%M:%S",time.gmtime(duration)))
 
 if __name__ == "__main__":
     main()

@@ -12,26 +12,46 @@
     {
         "column": "C",
         "question": "1 Please describe your company and your position there.",
-        "width": 80
+        "width": 80, 
+        "keyword": [
+            "Please describe your company and your position there",
+            "Please describe your company and position",
+            "Introduce your business and what you do there"
+        ]
     },
     {
         "column": "D",
         "question": "2.1 How did you select this vendor.",
-        "width": 80
+        "width": 80, 
+        "keyword": [
+            "How did you find",
+            "How did you come",
+            "How did you select"
+        ]
     },
     {
         "column": "E",
         "question": "2.2 What were the deciding factors.",
-        "width": 40
+        "width": 40, 
+        "keyword": [
+            "Why did you select"
+        ]
     },
     {
         "column": "F",
         "question": "3. What did you find most impressive or unique about this company.",
-        "width": 80
+        "width": 80,
+        "keyword":  [
+            "What did you find most impressive"
+        ]
     },
     {
         "column": "G",
         "question": "4. Are there any areas for improvement or something they could have done differently.",
-        "width": 80
+        "width": 80,
+        "keyword": [
+            "Are there any areas for improvement",
+            "Are there any areas they could improve"
+        ]
     }
 ]
