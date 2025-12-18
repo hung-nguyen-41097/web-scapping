@@ -1,6 +1,6 @@
 # Web scrapping
 
-
+This project provides a lightweight, configurable Python-based web scraper that extracts structured data from target websites and exports the results to Excel files.
 
 ## Getting started
 
@@ -21,27 +21,37 @@ git push -uf origin main
 ```
 
 ## Installation and run
-- Install python 3 
+
+- Install python 3
 
 ### Install libraries
-- Install beautiful soup: 
+
+- Install beautiful soup:
+
 ```
 pip install beautifulsoup4
 ```
-- Install selenium to get dynamic website content: 
+
+- Install selenium to get dynamic website content:
+
 ```
 pip install selenium
 ```
-- Install openpyxl to print the result to excel file: 
+
+- Install openpyxl to print the result to excel file:
+
 ```
 pip install openpyxl
 ```
 
-### Run 
+### Run
+
 Print to the excel file
+
 ```
 python3 main.py
 ```
+
 - Waiting for the code to loop through and open all the items (websites).
 - The result is in result/clutch.xlsx.
 - The first sheet is for getting the data in https://clutch.co/vn/web-developers
